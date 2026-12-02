@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AZF LIVE TEXT</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #080d18;
+    color: white;
+}
+
+header {
+    padding: 25px;
+    text-align: center;
+    background: #101c32;
+    border-bottom: 1px solid #24446c;
+}
+
+header h1 {
+    color: #35a5ff;
+    letter-spacing: 3px;
+    font-size: 30px;
+}
+
+.container {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.panel {
+    background: #111d31;
+    border: 1px solid #253d60;
+    border-radius: 17px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+
+h2 {
+    color: #45adff;
+}
+
+label {
+    display: block;
+    margin: 17px 0 8px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border-radius: 9px;
+    border: 1px solid #315078;
+    background: #091322;
+    color: white;
+}
+
+input[type=color] {
+    height: 50px;
+}
+
+input[type=range] {
+    accent-color: #2196ff;
+}
+
+button {
+    padding: 13px 20px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: bold;
+    color: white;
+    background: #168bff;
+}
+
+button:hover {
+    filter: brightness(1.2);
+}
+
+.secondary {
+    background: #263d5d;
+}
+
+.preview {
+    height: 140px;
+    background: #05080e;
+    overflow: hidden;
+    position: relative;
+    border: 1px dashed #42648b;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+}
+
+.moving-text {
+    position: absolute;
+    white-space: nowrap;
+    font-weight: bold;
+    animation: moveLeft 8s linear infinite;
+}
+
+@keyframes moveLeft {
+    from { transform: translateX(100vw); }
+    to { transform: translateX(-100%); }
+}
+
+@keyframes moveRight {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100vw); }
+}
+
+.link {
+    padding: 15px;
+    background: #080f1c;
+    color: #55b6ff;
+    border-radius: 9px;
+    direction: ltr;
+    overflow-wrap: anywhere;
+}
+
+body.overlay {
+    background: transparent !important;
+    overflow: hidden;
+}
+
+.overlay #overlayText {
+    position: fixed;
+    top: 50%;
+    right: 0;
+    white-space: nowrap;
+    font-weight: bold;
+    animation: moveLeft 8s linear infinite;
+    transform: translateY(-50%);
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #637c9c;
+}
+</style>
+</head>
+
+<body>
+
+<div id="dashboard">
+
+<header>
+    <h1>AZF LIVE TEXT</h1>
+    <p>اصنع نصوص بثك المباشر بطريقتك 🚀</p>
+</header>
+
+<div class="container">
+
+<section class="panel">
+<h2>🎨 تصميم النص</h2>
+
+<label>اكتب الكلام الذي تريده</label>
+<input id="textInput" value="أهلاً وسهلاً بكم في البث ❤️">
+
+<label>لون النص</label>
+<input type="color" id="colorInput" value="#00aaff">
+
+<label>حجم النص: <span id="sizeLabel">45</span>px</label>
+<input type="range" id="sizeInput" min="15" max="120" value="45">
+
+<label>سرعة الحركة</label>
+<input type="range" id="speedInput" min="2" max="25" value="8">
+
+<label>اتجاه الحركة</label>
+<select id="directionInput">
+<option value="left">يمين ← يسار</option>
+<option value="right">يسار ← يمين</option>
+</select>
+
+<label>التأثير</label>
+<select id="effectInput">
+<option value="glow">نيون</option>
+<option value="shadow">ظل</option>
+<option value="none">بدون تأثير</option>
+</select>
+
+<div>
+<button onclick="togglePlaying()" id="playButton">⏸ إيقاف الحركة</button>
+<button class="secondary" onclick="resetSettings()">↩ إعادة ضبط</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>👁 المعاينة المباشرة</h2>
+<div class="preview">
+    <div class="moving-text" id="previewText"></div>
+</div>
+</section>
+
+<section class="panel">
+<h2>🔗 رابط البث المباشر</h2>
+<p>انسخ الرابط وضعه في TikTok LIVE Studio داخل Browser Source.</p>
+<div class="link" id="broadcastLink"></div>
+<button onclick="copyLink()">📋 نسخ رابط البث</button>
+<p id="copyStatus"></p>
+</section>
+
+</div>
+
+<footer>AZF LIVE TEXT © 2026 — حقوق ابو عزوز</footer>
+</div>
+
+<div id="overlayText" style="display:none"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const inputs = [
+    "textInput",
+    "colorInput",
+    "sizeInput",
+    "speedInput",
+    "directionInput",
+    "effectInput"
+];
+
+let playing = true;
+
+function getSettings() {
+    return {
+        text: $("textInput").value,
+        color: $("colorInput").value,
+        size: $("sizeInput").value,
+        speed: $("speedInput").value,
+        direction: $("directionInput").value,
+        effect: $("effectInput").value,
+        playing: playing
+    };
+}
+
+function saveSettings() {
+    localStorage.setItem(
+        "AZF_LIVE_TEXT",
+        JSON.stringify(getSettings())
+    );
+}
+
+function applyStyle(element, data) {
+    element.textContent = data.text || "";
+
+    element.style.color = data.color;
+    element.style.fontSize = data.size + "px";
+    element.style.animationDuration = data.speed + "s";
+
+    element.style.animationName =
+        data.direction === "right" ? "moveRight" : "moveLeft";
+
+    element.style.animationPlayState =
+        data.playing ? "running" : "paused";
+
+    if (data.effect === "glow") {
+        element.style.textShadow =
+            "0 0 10px currentColor, 0 0 25px currentColor";
+    } else if (data.effect === "shadow") {
+        element.style.textShadow = "3px 3px 6px black";
+    } else {
+        element.style.textShadow = "none";
+    }
+}
+
+function update() {
+    const data = getSettings();
+
+    $("sizeLabel").textContent = data.size;
+
+    applyStyle($("previewText"), data);
+
+    $("playButton").textContent =
+        playing ? "⏸ إيقاف الحركة" : "▶ تشغيل الحركة";
+
+    saveSettings();
+}
+
+inputs.forEach(id => {
+    $(id).addEventListener("input", update);
+    $(id).addEventListener("change", update);
+});
+
+function togglePlaying() {
+    playing = !playing;
+    update();
+}
+
+function resetSettings() {
+    $("textInput").value = "أهلاً وسهلاً بكم في البث ❤️";
+    $("colorInput").value = "#00aaff";
+    $("sizeInput").value = 45;
+    $("speedInput").value = 8;
+    $("directionInput").value = "left";
+    $("effectInput").value = "glow";
+    playing = true;
+    update();
+}
+
+function copyLink() {
+    const link = location.href.split("?")[0] + "?view=overlay";
+
+    navigator.clipboard.writeText(link).then(() => {
+        $("copyStatus").textContent = "✅ تم نسخ رابط البث!";
+    }).catch(() => {
+        prompt("انسخ رابط البث:", link);
+    });
+}
+
+function loadSettings() {
+    try {
+        const saved = JSON.parse(
+            localStorage.getItem("AZF_LIVE_TEXT")
+        );
+
+        if (saved) {
+            $("textInput").value = saved.text;
+            $("colorInput").value = saved.color;
+            $("sizeInput").value = saved.size;
+            $("speedInput").value = saved.speed;
+            $("directionInput").value = saved.direction;
+            $("effectInput").value = saved.effect;
+            playing = saved.playing !== false;
+        }
+    } catch(e) {}
+
+    update();
+}
+
+function startOverlay() {
+    document.body.classList.add("overlay");
+    $("dashboard").style.display = "none";
+    $("overlayText").style.display = "block";
+
+    function refresh() {
+        try {
+            const data = JSON.parse(
+                localStorage.getItem("AZF_LIVE_TEXT")
+            );
+
+            if (data) {
+                applyStyle($("overlayText"), data);
+            }
+        } catch(e) {}
+    }
+
+    refresh();
+    setInterval(refresh, 300);
+}
+
+if (new URLSearchParams(location.search).get("view") === "overlay") {
+    startOverlay();
+} else {
+    loadSettings();
+
+    $("broadcastLink").textContent =
+        location.href.split("?")[0] + "?view=overlay";
+}
+</script>
+
+</body>
+</html>
